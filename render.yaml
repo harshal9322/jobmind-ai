@@ -11,6 +11,10 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
       - key: CORS_ORIGIN
         value: https://jobmind-ai.vercel.app
       - key: PLAYWRIGHT_HEADLESS

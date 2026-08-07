@@ -3,10 +3,13 @@ import { BriefcaseBusiness, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import JobCard from "./JobCard";
 
-const FILTERS = ["All", "LinkedIn", "Naukri"];
-
 function JobPopup({ open, onClose, jobs = [] }) {
   const [sourceFilter, setSourceFilter] = useState("All");
+
+  const FILTERS = useMemo(() => {
+    const sources = [...new Set(jobs.map((job) => job.source).filter(Boolean))];
+    return ["All", ...sources];
+  }, [jobs]);
 
   useEffect(() => {
     if (!open) return;

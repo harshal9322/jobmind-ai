@@ -13,7 +13,7 @@ import JobPopup from "../components/JobPopup";
 import { searchJobs } from "../services/jobServices";
 
 const TRUST_ITEMS = [
-  { icon: Briefcase, label: "LinkedIn + Naukri" },
+  { icon: Briefcase, label: "Adzuna Job Index" },
   { icon: Target, label: "AI-Ranked Results" },
   { icon: FileSearch, label: "ATS Scoring" },
 ];

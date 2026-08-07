@@ -1,11 +1,9 @@
-import searchNaukri from "./sources/naukari.service.js";
 import expandQuery from "./ai.service.js";
-import searchLinkedIn from "./sources/linkedIn.service.js";
+import searchAdzuna from "./sources/adzuna.service.js";
 import rankJobs from "./rank.service.js";
 
 async function searchJobs({ userQuery, location, plan }) {
   console.log("userQuery:", userQuery);
-  console.log("plan:", plan);
 
   let searchPlan;
 
@@ -20,43 +18,26 @@ async function searchJobs({ userQuery, location, plan }) {
     searchPlan.location = location;
   }
 
-  // Normalize the plan into per-source queries.
-  // The resume flow produces linkedInQuery/naukriQuery, while the manual
-  // search flow (expandQuery) produces query/keywords.
+  // Build an Adzuna-friendly query from whatever search plan we have.
+  // Manual search produces query/keywords, resume flow produces
+  // linkedInQuery ("Role A OR Role B").
   const keywords = Array.isArray(searchPlan.keywords)
     ? searchPlan.keywords
     : [];
 
-  const linkedInQuery =
-    searchPlan.linkedInQuery ||
-    (keywords.length ? keywords.join(" OR ") : searchPlan.query) ||
-    userQuery;
+  const adzunaQuery =
+    searchPlan.query ||
+    (keywords.length ? keywords.join(" ") : "") ||
+    searchPlan.linkedInQuery?.replace(/\s+OR\s+/g, " ") ||
+    userQuery ||
+    "";
 
-  const naukriQuery =
-    searchPlan.naukriQuery ||
-    (keywords.length ? keywords.join(" ") : searchPlan.query) ||
-    userQuery;
+  const jobs = await searchAdzuna({
+    query: adzunaQuery,
+    location: searchPlan.location,
+  });
 
-  const [linkedInJobs, naukriJobs] = await Promise.all([
-    searchLinkedIn({
-      query: linkedInQuery,
-      location: searchPlan.location,
-      experience: searchPlan.experience,
-      remote: searchPlan.remote,
-    }),
-    searchNaukri({
-      query: naukriQuery,
-      location: searchPlan.location,
-      experience: searchPlan.experience,
-      remote: searchPlan.remote,
-    }),
-  ]);
-
-  const jobs = [...linkedInJobs, ...naukriJobs];
-
-  console.log("LinkedIn:", linkedInJobs.length);
-  console.log("Naukri:", naukriJobs.length);
-  console.log("Merged:", jobs.length);
+  console.log("Fetched jobs:", jobs.length);
 
   const rankedJobs = await rankJobs(searchPlan, jobs);
 
