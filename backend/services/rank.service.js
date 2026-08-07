@@ -1,8 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-});
+import generateText from "./gemini.js";
 
 async function rankJobs(plan, jobs) {
     if (!jobs.length) return [];
@@ -40,13 +36,13 @@ Jobs:
 ${JSON.stringify(compactJobs)}
 `;
 
-    const response = await ai.models.generateContent({
+    const responseText = await generateText({
         model: "gemini-3.6-flash",
         contents: prompt,
     });
 
     try {
-        const cleaned = response.text
+        const cleaned = responseText
             .replace(/```json/g, "")
             .replace(/```/g, "")
             .trim();
@@ -66,7 +62,7 @@ ${JSON.stringify(compactJobs)}
 
     } catch (err) {
         console.error("Gemini Ranking Error:");
-        console.log(response.text);
+        console.log(responseText);
 
         // Fallback: return original jobs
         return jobs;

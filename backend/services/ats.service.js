@@ -1,10 +1,5 @@
-import { GoogleGenAI } from "@google/genai";
-import dotenv from "dotenv";
-dotenv.config();
+import generateText from "./gemini.js";
 
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-});
 async function analyzeATS(resume) {
     const prompt = `
 You are an expert ATS (Applicant Tracking System) resume evaluator.
@@ -46,14 +41,14 @@ Rules:
 `;
 
 
-    const response = await ai.models.generateContent({
+    const responseText = await generateText({
         model: "gemini-3.6-flash",
         contents: prompt,
     });
 
     try {
 
-        const cleanedText = response.text
+        const cleanedText = responseText
             .replace(/```json/g, "")
             .replace(/```/g, "")
             .trim();
@@ -61,7 +56,7 @@ Rules:
         return JSON.parse(cleanedText);
 
     } catch (error) {
-        console.log("GEMINI ERROR :-", response.text);
+        console.log("GEMINI ERROR :-", responseText);
 
         throw error;
     }

@@ -1,11 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-});
+import generateText from "./gemini.js";
 
 async function reviewResume(resume) {
     const prompt = `
@@ -63,7 +56,7 @@ Rules:
 - Return ONLY JSON.
 `;
 
-    const response = await ai.models.generateContent({
+    const responseText = await generateText({
         model: "gemini-3.6-flash",
         contents: prompt,
         config: {
@@ -72,14 +65,9 @@ Rules:
     });
 
     try {
-        const text =
-            typeof response.text === "function"
-                ? response.text()
-                : response.text;
-
-        return JSON.parse(text);
+        return JSON.parse(responseText);
     } catch (err) {
-        console.error("Review AI Error:", response.text);
+        console.error("Review AI Error:", responseText);
         throw err;
     }
 }

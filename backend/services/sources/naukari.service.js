@@ -1,5 +1,8 @@
 import getBrowser from "../browser.js";
 
+const USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+
 async function searchNaukri({ query, location }) {
   const keyword = query.trim().toLowerCase().replace(/\s+/g, "-");
 
@@ -11,10 +14,10 @@ async function searchNaukri({ query, location }) {
     .toLowerCase()
     .replace(/\s+/g, "-");
 
-  if (city) {
+  if (city && !["remote", "anywhere"].includes(city)) {
     searchUrl += `-in-${city}`;
   }
-  searchUrl += `-experience?experience=${0}`;
+  searchUrl += "?experience=0";
   console.log("Query:", query);
   console.log("Location:", location);
   console.log("Search URL:", searchUrl);
@@ -24,14 +27,21 @@ async function searchNaukri({ query, location }) {
   try {
     const browser = await getBrowser();
     page = await browser.newPage();
+    await page.setExtraHTTPHeaders({ "User-Agent": USER_AGENT });
 
     await page.goto(searchUrl, {
       waitUntil: "domcontentloaded",
+      timeout: 30000,
     });
 
-    await page.waitForSelector(".srp-jobtuple-wrapper", {
-      timeout: 10000,
-    });
+    try {
+      await page.waitForSelector(".srp-jobtuple-wrapper", {
+        timeout: 10000,
+      });
+    } catch (err) {
+      console.log("Naukri job cards not found or access blocked");
+      return [];
+    }
 
     const jobs = await page
       .locator(".srp-jobtuple-wrapper")
@@ -71,6 +81,9 @@ async function searchNaukri({ query, location }) {
     console.log(`Found ${filtered.length} jobs`);
 
     return filtered;
+  } catch (error) {
+    console.error("Naukri search error:", error.message);
+    return [];
   } finally {
     if (page) {
       await page.close();

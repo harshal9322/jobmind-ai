@@ -1,8 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
+import generateText from "./gemini.js";
 
 async function analyzeResume(resumeText) {
   const prompt = `
@@ -55,12 +51,12 @@ Resume:
 ${resumeText}
 `;
 
-  const response = await ai.models.generateContent({
+  const responseText = await generateText({
     model: "gemini-3.6-flash",
     contents: prompt,
   });
 
-  const cleaned = response.text
+  const cleaned = responseText
     .replace(/```json/g, "")
     .replace(/```/g, "")
     .trim();

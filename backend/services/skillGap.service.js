@@ -1,11 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-})
+import generateText from "./gemini.js";
 
 async function AnalyzeskillGap(resume) {
     const prompt = `You are an expert AI career coach.
@@ -56,20 +49,20 @@ Rules:
 - Summary should be 2-3 sentences.
 `;
 
-    const response = await ai.models.generateContent({
+    const responseText = await generateText({
         model: "gemini-3.6-flash",
         contents: prompt,
     });
 
     try {
-        const cleanedText = response.text
+        const cleanedText = responseText
             .replace(/```json/g, "")
             .replace(/```/g, "")
             .trim();
 
         return JSON.parse(cleanedText)
     } catch (error) {
-        console.log(response.text);
+        console.log(responseText);
         throw error;
     }
 }
