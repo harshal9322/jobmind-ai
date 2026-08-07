@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: jobmind-ai-backend
+    runtime: docker
+    repo: https://github.com/harshal9322/jobmind-ai
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://jobmind-ai.vercel.app
+      - key: PLAYWRIGHT_HEADLESS
+        value: "true"
