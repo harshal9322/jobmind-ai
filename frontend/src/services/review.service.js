@@ -1,8 +1,6 @@
-import axios from "axios";
+import createApi from "./apiClient";
 
-const API = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "/",
-});
+const API = createApi();
 
 export async function reviewResume(resume) {
     const { data } = await API.post("/api/review/analyze", {
